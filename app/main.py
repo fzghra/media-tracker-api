@@ -28,6 +28,11 @@ def read_root():
     return {"message": "Media Tracker API çalışıyor!"}
 
 
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+
 @app.post("/items", response_model=schemas.MediaItemResponse, status_code=201)
 def create_item(item: schemas.MediaItemCreate, db: Session = Depends(get_db)):
     db_item = models.MediaItem(**item.model_dump())
