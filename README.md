@@ -21,7 +21,6 @@ Kitap, film ve dizileri tek bir yerde takip edip puanlamaya, verilen puanlara g�
 
 ## Proje Yapısı
 
-```text
 media-tracker-api/
 ├── .github/workflows/ci.yml   # GitHub Actions CI akışı
 ├── app/
@@ -33,3 +32,65 @@ media-tracker-api/
 ├── docker-compose.yml         # PostgreSQL konteyner ayarı
 ├── requirements.txt           # Proje bağımlılıkları
 └── README.md
+
+## Kurulum ve Çalıştırma
+
+1. Repoyu klonlayıp klasöre girin:
+   git clone https://github.com/fzghra/media-tracker-api.git
+   cd media-tracker-api
+
+2. Gerekli paketleri kurun:
+   pip install -r requirements.txt
+
+3. Proje ana dizinindeki `.env.example` dosyasını `.env` olarak kopyalayıp kendi bilgilerinizi girin (`GEMINI_API_KEY` boş bırakılırsa proje çalışmaya devam eder, öneriler yedek havuzdan döner):
+   DATABASE_URL=postgresql+psycopg2://postgres:password@localhost:5434/media_tracker
+   GEMINI_API_KEY=buraya_api_anahtarin
+
+4. PostgreSQL'i Docker ile başlatıp sunucuyu ayağa kaldırın:
+   docker-compose up -d
+   uvicorn app.main:app --reload
+
+5. Tarayıcıda `http://127.0.0.1:8000/docs` adresini açarak tüm endpoint'leri test edin.
+
+## Örnek Endpoint'ler
+
+| Method | Endpoint | Ne yapıyor? |
+|---|---|---|
+| `GET` | `/` | Sunucunun ayakta olduğunu kontrol eder |
+| `POST` | `/items` | Yeni kitap, film veya dizi ekler |
+| `GET` | `/items` | Tüm içerikleri listeler (`?media_type=book` ile filtrelenebilir) |
+| `GET` | `/items/{item_id}` | Tek bir içeriğin detayını getirir |
+| `PUT` | `/items/{item_id}` | Var olan içeriği günceller |
+| `DELETE` | `/items/{item_id}` | İçeriği siler |
+| `POST` | `/recommendations` | 8+ puanlı içeriklere göre 3 öneri üretir (`?target_type=movie` isteğe bağlı) |
+
+## Örnek Öneri Yanıtı
+
+{
+  "based_on": [
+    "Inception (Bilim Kurgu, 9.5/10)",
+    "Anayurt Oteli (Psikolojik Roman, 9.0/10)"
+  ],
+  "source": "gemini",
+  "recommendations": [
+    {
+      "title": "Suç ve Ceza",
+      "media_type": "book",
+      "genre": "Psikolojik Roman",
+      "reason": "Anayurt Oteli'ndeki derin içsel yalnızlığı ve suçluluk psikolojisini benzer bir ustalıkla ele alır."
+    },
+    {
+      "title": "Interstellar",
+      "media_type": "movie",
+      "genre": "Bilim Kurgu",
+      "reason": "Inception'ın zihin bükücü kurgusu ve bilimsel derinliği gibi izleyiciyi düşündüren bir evren sunar."
+    },
+    {
+      "title": "Dark",
+      "media_type": "series",
+      "genre": "Bilim Kurgu",
+      "reason": "Komplike zaman döngüleri ve karakterlerin psikolojik çıkmazlarıyla Inception sevenlerin favorisi olacaktır."
+    }
+  ]
+}
+
